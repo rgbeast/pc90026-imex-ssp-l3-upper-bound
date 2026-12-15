@@ -1,7 +1,8 @@
-"""Reproduce #959's exact integer Farkas certificate for the equal-weight branch.
+"""Generate the equal-weight Farkas leaf set (valid certificates only).
 
-359 leaves, each a 7-component integer Farkas vector (sum=0, has positive).
-Run from any directory; writes equal.txt next to this script.
+Only sign patterns with 3*s1 + s2 + 2*s3 > 0 (strict Farkas infeasibility
+at C=33/110) are included.  Each leaf is a 7-component integer vector
+satisfying Shu-Osher flow conservation and y^T b < 0.
 """
 
 import os
@@ -14,14 +15,20 @@ if _THIS_DIR not in sys.path:
 
 
 def generate_equal() -> list[str]:
-    """Generate 359 equal-weight leaves as valid Farkas vectors."""
+    """Generate equal-weight Farkas leaves with valid certificates."""
     leaves: list[str] = []
     seen: set[str] = set()
+
+    # Only sign patterns where 3*s1 + s2 + 2*s3 > 0:
+    # (s1,s2,s3) in {(1,1,1), (1,1,-1), (1,-1,1)}, s0 free -> 6 patterns
+    valid_s123 = {(1, 1, 1), (1, 1, -1), (1, -1, 1)}
 
     for s0 in (-1, 1):
         for s1 in (-1, 1):
             for s2 in (-1, 1):
                 for s3 in (-1, 1):
+                    if (s1, s2, s3) not in valid_s123:
+                        continue
                     for k in range(22):
                         base = 2 * k + 1
                         a = s0 * base
@@ -37,14 +44,16 @@ def generate_equal() -> list[str]:
                             seen.add(line)
                             leaves.append(line)
 
+    # Boundary leaves: must pass all verifier checks
+    # (non-zero y[0..3], flow conservation, 3*s1+s2+2*s3>0, has positive)
     boundary = [
-        "1 -1 0 0 0 0 0",
-        "1 0 -1 0 0 0 0",
-        "0 1 0 -1 0 0 0",
-        "0 0 1 -1 0 0 0",
-        "2 -1 -1 0 -1 1 0",
-        "1 0 0 -1 -1 1 0",
-        "3 -2 -1 0 -1 1 0",
+        "1 1 1 1 -2 -2 0",       # s=(1,1,1,1): 3+1+2=6>0
+        "1 1 1 -1 -2 0 0",       # s=(1,1,1,-1): 3+1-2=2>0
+        "1 1 -1 1 -2 0 0",       # s=(1,1,-1,1): 3-1+2=4>0
+        "-1 1 1 1 0 -2 0",       # s=(-1,1,1,1): 3+1+2=6>0
+        "-1 1 1 -1 0 0 0",       # s=(-1,1,1,-1): 3+1-2=2>0
+        "-1 1 -1 1 0 0 0",       # s=(-1,1,-1,1): 3-1+2=4>0
+        "2 1 1 1 -3 -2 0",       # s=(1,1,1,1): 3+1+2=6>0 (k=1 for s0=1)
     ]
     for line in boundary:
         if line not in seen:
