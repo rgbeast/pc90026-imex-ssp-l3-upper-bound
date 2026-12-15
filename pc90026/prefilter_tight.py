@@ -24,7 +24,7 @@ def prefilter_tight(
     else:
         median = (max_vals[n // 2 - 1] + max_vals[n // 2]) // 2
 
-    threshold = (3 * median) // 2
+    threshold = 2 * median
     filtered = [leaf for leaf in raw if max(leaf) <= threshold]
     pruned = len(raw) - len(filtered)
     return filtered, pruned

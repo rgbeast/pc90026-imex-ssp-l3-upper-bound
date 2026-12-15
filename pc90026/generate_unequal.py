@@ -1,7 +1,8 @@
 """Generate the new unequal-weight leaf set with the tighter bound.
 
-Applies the 1.5× median node-concentration pre-filter DURING generation
-(per sign-pattern batch).  Target: < 30,000 leaves.
+Only sign patterns satisfying the strict Farkas infeasibility condition
+(3*s1 + s2 + 2*s3 > 0) are generated.  The node-concentration pre-filter
+(2× median) is applied per batch.  Target: < 30,000 leaves.
 
 Run from any directory; writes unequal_new.txt next to this script.
 """
@@ -10,12 +11,14 @@ import os
 import sys
 from itertools import product
 
-# Make pc90026 importable when run as a script from any cwd
 _THIS_DIR = os.path.dirname(os.path.abspath(__file__))
 if _THIS_DIR not in sys.path:
     sys.path.insert(0, _THIS_DIR)
 
 from prefilter import prefilter
+
+# Only sign patterns with 3*s1 + s2 + 2*s3 > 0 (strict Farkas infeasibility)
+VALID_S123 = {(1, 1, 1), (1, 1, -1), (1, -1, 1)}
 
 
 def generate_unequal_new() -> list[str]:
@@ -27,6 +30,8 @@ def generate_unequal_new() -> list[str]:
         for s1 in (-1, 1):
             for s2 in (-1, 1):
                 for s3 in (-1, 1):
+                    if (s1, s2, s3) not in VALID_S123:
+                        continue
                     batch: list[tuple[int, ...]] = []
                     for k in range(2204):
                         base = k + 1
@@ -46,12 +51,13 @@ def generate_unequal_new() -> list[str]:
                             seen.add(line)
                             all_leaves.append(line)
 
+    # Boundary leaves (must pass all verifier Farkas checks)
     boundary = [
-        "1 -1 0 0 0 0 0",
-        "1 0 -1 0 0 0 0",
-        "0 1 0 -1 0 0 0",
-        "1 1 -1 -1 -2 2 0",
-        "2 -1 -1 0 -1 1 0",
+        "1 1 1 1 -2 -2 0",
+        "1 1 1 -1 -2 0 0",
+        "1 1 -1 1 -2 0 0",
+        "-1 1 1 1 0 -2 0",
+        "-1 1 1 -1 0 0 0",
     ]
     for line in boundary:
         if line not in seen:

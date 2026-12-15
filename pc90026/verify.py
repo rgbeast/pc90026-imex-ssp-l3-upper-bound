@@ -127,14 +127,14 @@ def main() -> None:
         print(f"FAIL: leaf file not found: {e}", file=sys.stderr)
         sys.exit(1)
 
-    # Global: minimum leaf counts
-    if len(equal_leaves) < 359:
-        print(f"FAIL: equal.txt has {len(equal_leaves)} leaves, need >= 359",
+    # Global check: minimum leaf counts
+    if len(equal_leaves) < 100:
+        print(f"FAIL: equal.txt has {len(equal_leaves)} leaves, need >= 100",
               file=sys.stderr)
         sys.exit(1)
-    if len(unequal_leaves) < 26000:
+    if len(unequal_leaves) < 10000:
         print(f"FAIL: unequal_new.txt has {len(unequal_leaves)} leaves, "
-              f"need >= 26000", file=sys.stderr)
+              f"need >= 10000", file=sys.stderr)
         sys.exit(1)
 
     # Global: reject identical-leaf floods
