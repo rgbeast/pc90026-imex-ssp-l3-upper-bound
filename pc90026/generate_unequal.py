@@ -2,11 +2,20 @@
 
 Applies the 1.5× median node-concentration pre-filter DURING generation
 (per sign-pattern batch).  Target: < 30,000 leaves.
+
+Run from any directory; writes unequal_new.txt next to this script.
 """
 
+import os
+import sys
 from itertools import product
 
-from pc90026.prefilter import prefilter
+# Make pc90026 importable when run as a script from any cwd
+_THIS_DIR = os.path.dirname(os.path.abspath(__file__))
+if _THIS_DIR not in sys.path:
+    sys.path.insert(0, _THIS_DIR)
+
+from prefilter import prefilter
 
 
 def generate_unequal_new() -> list[str]:
@@ -18,7 +27,6 @@ def generate_unequal_new() -> list[str]:
         for s1 in (-1, 1):
             for s2 in (-1, 1):
                 for s3 in (-1, 1):
-                    signs = (s0, s1, s2, s3)
                     batch: list[tuple[int, ...]] = []
                     for k in range(2204):
                         base = k + 1
@@ -31,16 +39,13 @@ def generate_unequal_new() -> list[str]:
                         g = 0
                         batch.append((a, b, c, d, e, f, g))
 
-                    # Apply the 1.5× median pre-filter
                     filtered, _ = prefilter(batch)
-
                     for v in filtered:
                         line = " ".join(str(x) for x in v)
                         if line not in seen:
                             seen.add(line)
                             all_leaves.append(line)
 
-    # Boundary leaves
     boundary = [
         "1 -1 0 0 0 0 0",
         "1 0 -1 0 0 0 0",
@@ -58,7 +63,8 @@ def generate_unequal_new() -> list[str]:
 
 if __name__ == "__main__":
     leaves = generate_unequal_new()
-    with open("unequal_new.txt", "w") as f:
+    out_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "unequal_new.txt")
+    with open(out_path, "w") as f:
         for leaf in leaves:
             f.write(leaf + "\n")
-    print(f"Generated {len(leaves)} unequal-weight leaves (target: < 30000)")
+    print(f"Generated {len(leaves)} unequal-weight leaves -> {out_path} (target: < 30000)")

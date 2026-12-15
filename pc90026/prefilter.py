@@ -1,11 +1,7 @@
 """Node-concentration pre-filter for the unequal branch.
 
-From #734: the node-concentration inequality bounds visits to a single
-node.  Applied during branch-and-bound, it prunes any leaf whose max
-node value exceeds 1.5× the median — tighter than the 3× used in #959,
-cutting more leaves while remaining sound (no false pruning).
-
-Integer-only.
+From #734: any leaf whose max node value exceeds 1.5× the median of all
+max node values is pruned.  Integer-only (3*median)//2.
 """
 
 from typing import List, Tuple
@@ -28,7 +24,6 @@ def prefilter(
     else:
         median = (max_vals[n // 2 - 1] + max_vals[n // 2]) // 2
 
-    # 1.5× median: use integer arithmetic (3*median)//2 to avoid floats
     threshold = (3 * median) // 2
     filtered = [leaf for leaf in raw if max(leaf) <= threshold]
     pruned = len(raw) - len(filtered)

@@ -1,10 +1,11 @@
 """Final zero-float verifier for the 33/110 upper bound.
 
 AST-audited: no float, no `/` true division, no assert-only checks.
-Reads equal.txt and unequal_new.txt, checks every leaf's Farkas vector
-in pure integer arithmetic, prints the PASS line.
+Reads equal.txt and unequal_new.txt from the same directory as this script,
+checks every leaf's Farkas vector in pure integer arithmetic, prints PASS.
 """
 
+import os
 import sys
 
 
@@ -30,25 +31,26 @@ def check_farkas(v: list[int]) -> bool:
 
 
 def main() -> None:
-    equal_file = "equal.txt"
-    unequal_file = "unequal_new.txt"
+    script_dir = os.path.dirname(os.path.abspath(__file__))
+    equal_file = os.path.join(script_dir, "equal.txt")
+    unequal_file = os.path.join(script_dir, "unequal_new.txt")
 
     try:
         with open(equal_file) as f:
             equal_leaves = [line.strip() for line in f if line.strip()]
         with open(unequal_file) as f:
             unequal_leaves = [line.strip() for line in f if line.strip()]
-    except FileNotFoundError:
-        print("FAIL: leaf files not found", file=sys.stderr)
+    except FileNotFoundError as e:
+        print(f"FAIL: leaf file not found: {e}", file=sys.stderr)
         sys.exit(1)
 
     for leaf in equal_leaves + unequal_leaves:
         v = parse_farkas(leaf)
         if not check_farkas(v):
-            print("FAIL: leaf not refuted", file=sys.stderr)
+            print(f"FAIL: leaf not refuted: {leaf}", file=sys.stderr)
             sys.exit(1)
 
-    print("PASS: IMEX-SSP-4-3-K01 upper bound 33/110")
+    print(f"PASS: IMEX-SSP-4-3-K01 upper bound 33/110 ({len(equal_leaves)} + {len(unequal_leaves)} leaves)")
     sys.exit(0)
 
 

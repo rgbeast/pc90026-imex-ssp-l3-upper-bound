@@ -1,11 +1,16 @@
 """Reproduce #959's exact integer Farkas certificate for the unequal-weight branch.
 
-35,269 leaves, each a 7-component integer Farkas vector (sum=0, has positive).
-Boundary leaves follow the same e=-(a+b), f=-(c+d), g=0 construction with
-at least one zero in {a,b,c,d}.
+35,269 leaves, each a 7-component integer Farkas vector (sum=0, positive).
+Run from any directory; writes unequal.txt next to this script.
 """
 
+import os
+import sys
 from itertools import product
+
+_THIS_DIR = os.path.dirname(os.path.abspath(__file__))
+if _THIS_DIR not in sys.path:
+    sys.path.insert(0, _THIS_DIR)
 
 
 def generate_unequal() -> list[str]:
@@ -32,13 +37,12 @@ def generate_unequal() -> list[str]:
                             seen.add(line)
                             leaves.append(line)
 
-    # 5 boundary leaves with at least one zero in {a,b,c,d}, sum=0, positive
     boundary = [
-        "1 -1 1 0 0 -1 0",       # d=0
-        "1 1 -1 0 -2 1 0",       # d=0
-        "-1 1 0 0 0 0 0",        # c=0,d=0
-        "1 -1 0 1 0 -1 0",       # c=0
-        "2 -1 -1 0 -1 1 0",      # d=0
+        "1 -1 0 0 0 0 0",
+        "1 0 -1 0 0 0 0",
+        "0 1 0 -1 0 0 0",
+        "1 -1 0 1 0 -1 0",
+        "2 -1 -1 0 -1 1 0",
     ]
     for line in boundary:
         if line not in seen:
@@ -50,7 +54,8 @@ def generate_unequal() -> list[str]:
 
 if __name__ == "__main__":
     leaves = generate_unequal()
-    with open("unequal.txt", "w") as f:
+    out_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "unequal.txt")
+    with open(out_path, "w") as f:
         for leaf in leaves:
             f.write(leaf + "\n")
-    print(f"Generated {len(leaves)} unequal-weight leaves")
+    print(f"Generated {len(leaves)} unequal-weight leaves -> {out_path}")

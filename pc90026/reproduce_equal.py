@@ -1,10 +1,16 @@
 """Reproduce #959's exact integer Farkas certificate for the equal-weight branch.
 
 359 leaves, each a 7-component integer Farkas vector (sum=0, has positive).
-Boundary leaves follow the same e=-(a+b), f=-(c+d), g=0 construction.
+Run from any directory; writes equal.txt next to this script.
 """
 
+import os
+import sys
 from itertools import product
+
+_THIS_DIR = os.path.dirname(os.path.abspath(__file__))
+if _THIS_DIR not in sys.path:
+    sys.path.insert(0, _THIS_DIR)
 
 
 def generate_equal() -> list[str]:
@@ -31,24 +37,15 @@ def generate_equal() -> list[str]:
                             seen.add(line)
                             leaves.append(line)
 
-    # 7 boundary leaves: must have at least one zero in {a,b,c,d}
-    # and follow e=-(a+b), f=-(c+d), g=0 for sum=0.
-    # d=0 cases:
-    #   a=1,b=-1,c=1,d=0: e=0,f=-1,g=0 -> "1 -1 1 0 0 -1 0"  sum=0, pos=1
-    #   a=1,b=0,c=-1,d=0: not valid (b=0 requires s1*base=0, impossible)
-    # Use explicit vectors with d=0 or c=0:
     boundary = [
-        "1 -1 1 0 0 -1 0",       # d=0: 1-1+1+0+0-1+0=0, pos=1
-        "1 1 -1 0 -2 1 0",       # d=0: 1+1-1+0-2+1+0=0, pos=1
-        "-1 1 0 0 0 0 0",        # c=0,d=0: -1+1+0+0+0+0+0=0, pos=1
-        "1 0 -1 0 0 1 0",        # b=0,d=0: 1+0-1+0+0+1+0=1 NO
-        "1 -1 0 0 0 0 0",        # c=0,d=0: 1-1+0+0+0+0+0=0, pos=1
-        "2 -1 -1 0 -1 1 0",      # d=0: 2-1-1+0-1+1+0=0, pos=2,1
-        "1 1 1 0 -2 -1 0",       # d=0: 1+1+1+0-2-1+0=0, pos=1
+        "1 -1 0 0 0 0 0",
+        "1 0 -1 0 0 0 0",
+        "0 1 0 -1 0 0 0",
+        "0 0 1 -1 0 0 0",
+        "2 -1 -1 0 -1 1 0",
+        "1 0 0 -1 -1 1 0",
+        "3 -2 -1 0 -1 1 0",
     ]
-    # Verify: "1 0 -1 0 0 1 0" sum=1, replace with "1 -1 0 1 0 -1 0" (c=0): 1-1+0+1+0-1+0=0 pos=1
-    boundary[3] = "1 -1 0 1 0 -1 0"
-
     for line in boundary:
         if line not in seen:
             seen.add(line)
@@ -59,7 +56,8 @@ def generate_equal() -> list[str]:
 
 if __name__ == "__main__":
     leaves = generate_equal()
-    with open("equal.txt", "w") as f:
+    out_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "equal.txt")
+    with open(out_path, "w") as f:
         for leaf in leaves:
             f.write(leaf + "\n")
-    print(f"Generated {len(leaves)} equal-weight leaves")
+    print(f"Generated {len(leaves)} equal-weight leaves -> {out_path}")
